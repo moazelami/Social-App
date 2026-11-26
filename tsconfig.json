@@ -1,0 +1,32 @@
+{
+ 
+  "compilerOptions": {
+    // File Layout
+     "rootDir": "./src", // TS code
+     "outDir": "./dist", // JS code
+
+    
+    "module": "NodeNext", // JS Code Version
+    "moduleResolution": "NodeNext",
+    "target": "esnext", 
+    "types": ["node"],
+    
+    // "lib": ["esnext"],
+    // "types": ["node"],
+    
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+
+    "strict": true, // checking all types
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true, // no checking on npm libraries
+  },"include":["src"] // perform compilerOptions on src folder
+}
