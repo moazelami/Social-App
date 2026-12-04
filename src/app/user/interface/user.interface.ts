@@ -17,7 +17,7 @@ export interface IUser{
 
     // Profile
     bio?: string;
-    profilePicture?: string;
+    profilePicture?: string|undefined;
 
     // Privacy
     isPrivate?: boolean;

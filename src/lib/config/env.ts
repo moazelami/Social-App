@@ -15,6 +15,11 @@ const schema = z.object({
   REDIS_HOST: z.string(),
   REDIS_PORT: z.string().default('6379'),
   REDIS_PASSWORD: z.string(),
+
+  S3_REGION: z.string().default(''),
+  S3_BUCKET_NAME: z.string().default(''),
+  S3_ACCESS_KEY:z.string().default(''),
+  S3_SECRET_KEY: z.string().default(''),
 });
 
 const parsed = schema.parse(process.env);
@@ -38,6 +43,12 @@ export const env = {
   },
   jwt: {
     secret: parsed.JWT_SECRET,
+  },
+  aws:{
+    secretKey:parsed.S3_SECRET_KEY,
+    accessKey:parsed.S3_ACCESS_KEY,
+    region:parsed.S3_REGION,
+    bucketName:parsed.S3_BUCKET_NAME,
   },
 
 };

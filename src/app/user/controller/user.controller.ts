@@ -184,6 +184,41 @@ export class UserController{
             next(err);
         }
     }
+
+    async uploadProfilePicture(req: Request, res: Response, next: NextFunction) {
+        try{
+            await this.userService.uploadProfilePicture(req.file as Express.Multer.File , req.user?.id);
+            res.json({
+                message:"profile picture uploaded",
+                success:true,
+            });
+        }catch(err){
+            next(err);
+        }
+    }
+
+    async generatePresignedUrl(req: Request, res: Response, next: NextFunction) {
+        try{
+            const {fileName , contentType} = req.body;
+           const url = await this.userService.generatePresignedUrl({mimetype: contentType, originalname: fileName},req.user?.id);
+        }catch (err){
+            next(err);
+        }
+    }
+
+    async deleteProfilePicture(req: Request, res: Response, next: NextFunction) {
+        try{
+            await this.userService.deleteProfilePicture(req.user?.id);
+            res.json({
+                message:"profile picture deleted successfully",
+                success:true,
+            });
+        }catch(err){
+            next(err);
+        }
+    }
+
+
 }
 
 export default new UserController();

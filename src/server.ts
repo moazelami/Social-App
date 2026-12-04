@@ -1,6 +1,7 @@
 import { createApp } from "./app.js";
 import  http from 'node:http';
 import mongoose from "mongoose";
+import "dotenv/config";
 
 const app = createApp();
 
