@@ -2,10 +2,13 @@ import userRepository, {UserRepository} from "../repository/user.repository.js";
 import {userNotExist} from "../error.js";
 import type {UpdateProfileDto} from "../dto/dto.js";
 import {AppError} from "../../../lib/error/error.js";
+import type {ICloudProvider} from "../../../pkg/cloud/cloud.interface.js";
+import {s3CloudProvider} from "../../cloud/init.js";
 
 
 export class UserService{
     private readonly userRepository: UserRepository = userRepository;
+    private readonly cloudProvider: ICloudProvider = s3CloudProvider;
     constructor(){}
 
     async getMyProfile(userId:string){
@@ -202,6 +205,24 @@ export class UserService{
             userName: updatedUser.userName,
             isPrivate: updatedUser.isPrivate,
         };
+    }
+
+    async uploadProfilePicture(file: Express.Multer.File , userId: string) {
+        const key = await this.cloudProvider.uploadFile(file,`users/${userId}`);
+        await this.userRepository.update({_id: userId}, {profilePicture:key});
+    }
+
+    async generatePresignedUrl(file:Partial<Express.Multer.File> , userId:string){
+        return await this.cloudProvider.generatePresigneUrl(file,`users/${userId}`);
+    }
+
+    async deleteProfilePicture(userId: string) {
+        const user = await this.userRepository.getOne({_id: userId});
+        if(!user?.profilePicture){
+            throw new AppError('Profile picture not found', 404);
+        }
+        await this.cloudProvider.deleteFile(user?.profilePicture);
+        await this.userRepository.update({_id:userId},{$unset:{profilePicture: ''}});
     }
 }
 

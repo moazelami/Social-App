@@ -11,7 +11,6 @@ export class RedisCacheProvider implements ICacheProvider {
     // @ts-ignore
     private  client: Redis;
 
-    
     constructor(config:IRedisConfig) {
         // @ts-ignore
         this.client = new Redis({
@@ -37,7 +36,6 @@ export class RedisCacheProvider implements ICacheProvider {
     //
     //     await this.connecting;
     // }
-    
     async set(key:string , value:string ,ttl:number) {
         // await this.ensureConnected();
         return this.client.set(key, value, 'EX', ttl);

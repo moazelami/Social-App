@@ -1,4 +1,4 @@
-import {Model, type QueryFilter, type QueryOptions, Types} from "mongoose";
+import {Model, type QueryFilter, type QueryOptions, Types, type UpdateQuery} from "mongoose";
 
 export abstract class AbstractRepository<T> {
     protected constructor(private readonly model: Model<T>) {
@@ -8,7 +8,7 @@ export abstract class AbstractRepository<T> {
         return await this.model.create(data);
     }
 
-    async update(filter:QueryFilter<T> ,newData: Partial<T> , options:QueryOptions<T> = {}){
+    async update(filter:QueryFilter<T> ,newData: UpdateQuery<T> , options:QueryOptions<T> = {}){
         return await this.model.findOneAndUpdate(filter ,newData,options);
     }
 

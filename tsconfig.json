@@ -8,9 +8,8 @@
     
     "module": "NodeNext", // JS Code Version
     "moduleResolution": "NodeNext",
-    "target": "esnext", 
-    "types": ["node"],
-    
+    "target": "esnext",
+    "types": ["node", "express", "multer"],
     // "lib": ["esnext"],
     // "types": ["node"],
     

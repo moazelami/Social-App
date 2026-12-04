@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {guard} from "../../lib/auth/guard.js";
 import userController from "./controller/user.controller.js";
+import {multerUploadSingle} from "../../lib/media/multer.js";
 
 const userRouter = Router();
 
@@ -19,4 +20,7 @@ userRouter.get("/suggestions", guard, userController.getSuggestedUsers);
 
 userRouter.patch("/me/privacy", guard, userController.updatePrivacy);
 
+userRouter.post('/upload-profile-picture',guard,multerUploadSingle('pp'),userController.uploadProfilePicture)
+
+userRouter.delete('/delete-profile-picture',guard,userController.deleteProfilePicture);
 export default userRouter;

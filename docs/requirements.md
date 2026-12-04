@@ -1,6 +1,11 @@
 # Social-App - BrainStorming
 
-## technolohy
+# Top Topics
+- singleton
+- DI
+- AI agents to plan and create todo tasks [phases] and implement.
+
+## technology stack
 
 - express
 - typescript
@@ -8,6 +13,10 @@
 - websocket/socket.io
 - graphql
 - redis
+- DI
+- singleton
+- repository
+- S3 bucket
 - docker
 - firebase
 
@@ -36,3 +45,10 @@
 - notification
 - graphql
 - docker
+
+## presigned-url S3:
+
+- FE send request to BE
+- BE [generate link] send response
+- FE request with attachment to S3
+- S3 request to DB to update the user with profilePicPath

@@ -1,7 +1,8 @@
-import { model , Schema } from "mongoose";
+import {type HydratedDocument, model, Schema} from "mongoose";
 import {Gender, Provider, Role} from "../../../lib/enum/enum.js";
 import type {IUser} from "../interface/user.interface.js";
 
+export type UserDocument = HydratedDocument<IUser>;
 
 const schema = new Schema<IUser>({
     userName: {
