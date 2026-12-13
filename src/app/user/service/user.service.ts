@@ -1,15 +1,20 @@
-import userRepository, {UserRepository} from "../repository/user.repository.js";
+import {UserRepository} from "../repository/user.repository.js";
 import {userNotExist} from "../error.js";
 import type {UpdateProfileDto} from "../dto/dto.js";
 import {AppError} from "../../../lib/error/error.js";
 import type {ICloudProvider} from "../../../pkg/cloud/cloud.interface.js";
-import {s3CloudProvider} from "../../cloud/init.js";
 
+import {inject, injectable} from "tsyringe";
+import {TOKENS} from "../../../lib/DI/tokens.js";
 
+@injectable()
 export class UserService{
-    private readonly userRepository: UserRepository = userRepository;
-    private readonly cloudProvider: ICloudProvider = s3CloudProvider;
-    constructor(){}
+
+
+    constructor(
+        @inject(TOKENS.UserRepository)private readonly userRepository: UserRepository,
+        @inject(TOKENS.CloudProvider)private readonly cloudProvider: ICloudProvider
+        ){}
 
     async getMyProfile(userId:string){
         const user = await this.userRepository.findUserById({
@@ -209,7 +214,7 @@ export class UserService{
 
     async uploadProfilePicture(file: Express.Multer.File , userId: string) {
         const key = await this.cloudProvider.uploadFile(file,`users/${userId}`);
-        await this.userRepository.update({_id: userId}, {profilePicture:key});
+        await this.userRepository.update({_id: userId,isDeleted:false}, {profilePicture:key});
     }
 
     async generatePresignedUrl(file:Partial<Express.Multer.File> , userId:string){
@@ -225,5 +230,3 @@ export class UserService{
         await this.userRepository.update({_id:userId},{$unset:{profilePicture: ''}});
     }
 }
-
-export default new UserService();

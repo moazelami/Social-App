@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+</head>
+<body>
+<h1>Hello World!</h1>
+<script src="https://cdn.socket.io/4.8.4/socket.io.min.js"
+        integrity="sha384-fBrXvbDtHoeKWJ/hcA6M+YGueiDW+h45I7V6F2kD1S8b0krF9rZYPLVkCR6BLR/1"
+        crossorigin="anonymous"></script>
+<script>
+    let token = localStorage.getItem('token');
+    const socket = io('http://localhost:3000', { auth:{token}, autoConnect: false});
+    if (token) socket.connect();
+
+    socket.on('connect_error', (err) => {
+        alert(err.message);
+    })
+</script>
+</body>
+</html>

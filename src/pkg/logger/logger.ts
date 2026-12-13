@@ -1,3 +1,5 @@
+import {injectable} from "tsyringe";
+
 type Level = 'info' | 'error' | 'debug';
 type LogMetaData = Record<string , unknown>;
 
@@ -7,6 +9,7 @@ export interface LogEntry{
     timestamp: string;
 }
 
+@injectable()
 export class Logger {
     constructor() {
     }

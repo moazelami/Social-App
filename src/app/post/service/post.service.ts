@@ -3,12 +3,15 @@ import postRepository from "../repository/post.repository.js";
 import type {CreatePostDto, UpdatePostDto} from "../dto/dto.js";
 import {Types} from "mongoose";
 import {AppError} from "../../../lib/error/error.js";
+import {inject, injectable} from "tsyringe";
+import {TOKENS} from "../../../lib/DI/tokens.js";
 
-
+@injectable()
 export class PostService {
-    private readonly postRepository: PostRepository = postRepository;
 
-    constructor() {
+    constructor(
+        @inject(TOKENS.UserRepository) private readonly postRepository: PostRepository
+    ) {
     }
 
     async createPost(userId: string,data: CreatePostDto) {
@@ -57,5 +60,3 @@ export class PostService {
     }
 
 }
-
-export default new PostService();

@@ -1,12 +1,11 @@
 import type {LoginDto, RegisterDto} from "../dto/dto.js";
-import userRepository , {UserRepository} from "../../user/repository/user.repository.js";
+import {UserRepository} from "../../user/repository/user.repository.js";
 import * as bcrypt from 'bcrypt';
 import type {IUser} from "../../user/interface/user.interface.js";
-import  otpRepository , {OtpRepository} from "../repository/otp.repository.js";
+import {OtpRepository} from "../repository/otp.repository.js";
 import crypto from 'node:crypto';
 import {Purpose} from "../enum/enum.js";
 import {toMs} from "../../../pkg/util/time.js";
-import {sendEmail} from "../../../lib/email/nodemailer.js";
 import logger,{Logger} from '../../../pkg/logger/logger.js'
 import {
     codeExpired, expiredOtp,
@@ -21,12 +20,18 @@ import {comparePassword, hashedPassword} from "../utils/hash.js";
 import {generateToken} from "../utils/token.js";
 import {generateOtpCode} from "../../../lib/utils/otp.js";
 import {Provider} from "../../../lib/enum/enum.js";
+import {MailjetProvider} from "../../../pkg/email/mailjet.js";
+import { TOKENS } from "../../../lib/DI/tokens.js";
+import {inject, injectable} from "tsyringe";
 
+@injectable()
 export class AuthService {
-    private readonly userRepository: UserRepository = userRepository;
-    private readonly otpRepository: OtpRepository = otpRepository;
-    private readonly logger: Logger = logger;
-    constructor() {
+    constructor(
+        @inject(TOKENS.UserRepository) private readonly userRepository: UserRepository,
+        @inject(TOKENS.MailjetProvider) private readonly mailProvider: MailjetProvider,
+        @inject(TOKENS.OtpRepository) private readonly otpRepository: OtpRepository,
+        @inject(TOKENS.Logger) private readonly logger: Logger,
+    ) {
     }
 
     async register(registerDto:RegisterDto) {
@@ -39,7 +44,7 @@ export class AuthService {
         //Password hashing
         const hashedPassword = await bcrypt.hash(registerDto.password, 10);
         registerDto.password = hashedPassword;
-        const createdUser = await userRepository.create(<IUser>registerDto);
+        const createdUser = await this.userRepository.create(<IUser>registerDto);
 
         //OTP
         const otp = crypto.randomInt(100000,1000000).toString();
@@ -50,7 +55,7 @@ export class AuthService {
                 purpose: Purpose.VERIFY,
                 expireAt: new Date(Date.now() + toMs(5,'minutes'))
             });
-            await sendEmail(registerDto.email ,'Verification Code',`<h1>Your verfication Code is ${otp}</h1>`);
+            await this.mailProvider.sendEmail(registerDto.email ,'Verification Code',`<h1>Your verfication Code is ${otp}</h1>`);
         }catch(error:unknown){
             try{
                 await this.otpRepository.deleteOtp(registerDto.email,Purpose.VERIFY);
@@ -75,7 +80,7 @@ export class AuthService {
         return userWithoutPassword;
     }
 
-     async verifyAccount (email:string , code:string){
+    async verifyAccount (email:string , code:string){
         const user = await this.userRepository.findByEmail(email);
         if(!user || user.isDeleted) {
             throw userNotExist;
@@ -100,7 +105,6 @@ export class AuthService {
         const {password, ...userWithoutPassword} = updatedUser.toObject();
         return userWithoutPassword;
     };
-
 
     async login(email:string, password:string)  {
         const user = await this.userRepository.findByEmail(email);
@@ -170,7 +174,7 @@ export class AuthService {
             });
 
             try {
-                await sendEmail(
+                await this.mailProvider.sendEmail(
                     email,
                     'Login verification code',
                     `<h1>Your login verification code is ${code}</h1>`
@@ -191,8 +195,6 @@ export class AuthService {
 
         return { requiresTwoFactor: false, token };
     };
-
-
 
     async sendOtp (email:string)  {
         const user = await this.userRepository.findByEmail(email);
@@ -217,7 +219,7 @@ export class AuthService {
             const subject = purpose === Purpose.RESET
                 ? 'password reset code'
                 : 'verification code';
-            await sendEmail(email, subject, `<h1>Your ${subject} is ${otp}</h1>`);
+            await this.mailProvider.sendEmail(email, subject, `<h1>Your ${subject} is ${otp}</h1>`);
         } catch (err) {
             try {
                 await this.otpRepository.deleteOtp(email, purpose);
@@ -258,7 +260,6 @@ export class AuthService {
         await this.otpRepository.deleteOtp(email, Purpose.RESET);
     };
 
-
     async loginWithGoogle (idToken:string)  {
         //1. verify idToken
         const payload = await verifyGoogleToken(idToken);
@@ -297,7 +298,6 @@ export class AuthService {
         });
     }
 
-
     async requestTwoFactorEnable (userId:any)  {
         const user = await this.userRepository.findUserById(userId);
 
@@ -325,7 +325,7 @@ export class AuthService {
         });
 
         try {
-            await sendEmail(
+            await this.mailProvider.sendEmail(
                 user.email,
                 'Enable two-factor authentication',
                 `<h1>Your 2FA verification code is ${code}</h1>`
@@ -337,8 +337,6 @@ export class AuthService {
 
         return { message: '2FA verification code sent to your email' };
     };
-
-
 
     async confirmTwoFactorEnable (userId:any, code:string)  {
         const user = await this.userRepository.findUserById(userId);
@@ -382,7 +380,6 @@ export class AuthService {
         };
     };
 
-
     async confirmTwoFactorLogin (email:string, code:string)  {
         const user = await this.userRepository.findByEmail(email);
 
@@ -421,5 +418,3 @@ export class AuthService {
 
 
 }
-
-export default  new AuthService();

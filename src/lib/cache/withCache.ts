@@ -1,7 +1,10 @@
-import { cacheProvider } from "./init.js";
-import type {Request,Response,NextFunction} from "express";
-import logger from "../../pkg/logger/logger.js";
 
+import type {Request,Response,NextFunction} from "express";
+import {container} from "tsyringe";
+import {TOKENS} from "../DI/tokens.js";
+import type {ICacheProvider} from "../../pkg/cache/cache.interface.js";
+
+const cacheProvider = container.resolve<ICacheProvider>(TOKENS.CacheProvider);
 export const withCache =  (ttl = 3600) => {
     return async (req:Request, res:Response, next:NextFunction) => {
         //const key = `cache:v2:${req.method}:${req.originalUrl}`;

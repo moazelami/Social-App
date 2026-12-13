@@ -1,8 +1,11 @@
 import { Router } from "express";
 import {guard} from "../../lib/auth/guard.js";
-import userController from "./controller/user.controller.js";
 import {multerUploadSingle} from "../../lib/media/multer.js";
+import type {UserController} from "./controller/user.controller.js";
+import {TOKENS} from "../../lib/DI/tokens.js";
+import {container} from "tsyringe";
 
+const userController = container.resolve<UserController>(TOKENS.UserController);
 const userRouter = Router();
 
 userRouter.get("/me", guard, userController.getMyProfile);

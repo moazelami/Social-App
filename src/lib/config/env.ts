@@ -5,8 +5,10 @@ const schema = z.object({
 
   DATABASE_URL: z.string().trim().min(1),
 
-  MAIL_PASS: z.string().min(1),
-  MAIL_U: z.string().trim().toLowerCase().min(1),
+
+  MAILJET_API_KEY: z.string().trim().min(1),
+  MAILJET_SECRET_KEY: z.string().trim().min(1),
+  MAIL_FROM:z.string().trim().email(),
 
   JWT_SECRET: z.string(),
 
@@ -20,6 +22,7 @@ const schema = z.object({
   S3_BUCKET_NAME: z.string().default(''),
   S3_ACCESS_KEY:z.string().default(''),
   S3_SECRET_KEY: z.string().default(''),
+  S3_ENDPOINT: z.string().default(''),
 });
 
 const parsed = schema.parse(process.env);
@@ -29,8 +32,6 @@ export const env = {
     url: parsed.DATABASE_URL,
   },
   nodemailer: {
-    user: parsed.MAIL_U,
-    pass: parsed.MAIL_PASS,
   },
   google: {
     webClientId: parsed.GOOGLE_CLIENT_ID,
@@ -49,6 +50,12 @@ export const env = {
     accessKey:parsed.S3_ACCESS_KEY,
     region:parsed.S3_REGION,
     bucketName:parsed.S3_BUCKET_NAME,
+    endpoint:parsed.S3_ENDPOINT,
   },
-
+  mailjet: {
+    apiKey: parsed.MAILJET_API_KEY,
+    apiSecret: parsed.MAILJET_SECRET_KEY,
+    fromEmail: parsed.MAIL_FROM,
+    fromName: "Social App",
+  }
 };

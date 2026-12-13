@@ -8,16 +8,19 @@ interface S3Config {
     accessKey: string;
     secretAccessKey: string;
     bucketName: string;
+    endpoint: string;
 }
 
 export class S3CloudProvider implements ICloudProvider {
 
-    private client:S3Client;
+    private readonly client:S3Client;
     private  readonly bucketName: string;
 
     constructor(config:S3Config) {
         this.client = new S3Client({
             region:config.region,
+            endpoint:config.endpoint,
+            forcePathStyle: true,
             credentials:{
                 accessKeyId:config.accessKey,
                 secretAccessKey:config.secretAccessKey,
