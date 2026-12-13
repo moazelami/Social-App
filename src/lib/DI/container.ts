@@ -39,7 +39,7 @@ container.registerSingleton(TOKENS.OtpRepository, OtpRepository);
 
 //Utils
 container.registerInstance(TOKENS.CacheProvider,cacheProvider);
-container.registerInstance(TOKENS.CacheProvider,s3CloudProvider);
+container.registerInstance(TOKENS.CloudProvider,s3CloudProvider);
 container.registerInstance(TOKENS.MailjetProvider, mailjet);
 container.registerSingleton(TOKENS.Logger,Logger);
 

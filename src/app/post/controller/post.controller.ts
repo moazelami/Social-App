@@ -1,5 +1,4 @@
 import type {PostService} from "../service/post.service.js";
-import postService from "../service/post.service.js";
 import type {Request,Response,NextFunction} from "express";
 import {validateBody} from "../../../lib/validation/validation.js";
 import {createPostDto, updatePostDto} from "../dto/dto.js";

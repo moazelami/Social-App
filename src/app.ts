@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import "./lib/DI/container.js";
 import express from 'express';
 import  router  from './route.js';
 import cookieParser from 'cookie-parser';
