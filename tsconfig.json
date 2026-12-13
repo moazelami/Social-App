@@ -18,7 +18,9 @@
     "declarationMap": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
-
+    //tysringe
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
 
     "strict": true, // checking all types
     "jsx": "react-jsx",
@@ -26,6 +28,6 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true, // no checking on npm libraries
+    "skipLibCheck": true // no checking on npm libraries
   },"include":["src"] // perform compilerOptions on src folder
 }

@@ -1,6 +1,4 @@
-
 import type { NextFunction, Request, Response } from "express";
-import authService from "../service/auth.service.js";
 import type { AuthService } from "../service/auth.service.js";
 
 import { validateBody } from "../../../lib/validation/validation.js";
@@ -17,13 +15,15 @@ import {
 } from "../dto/dto.js";
 
 import { toMs } from "../../../pkg/util/time.js";
+import {inject, injectable} from "tsyringe";
+import {TOKENS} from "../../../lib/DI/tokens.js";
 
+@injectable()
+export class AuthController {
 
-class AuthController {
-    private authService: AuthService = authService;
-
-    constructor() {
-        //this.register = this.register.bind(this);
+    constructor(
+        @inject(TOKENS.AuthService)private readonly authService: AuthService
+    ) {
     }
     register = async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -207,5 +207,3 @@ class AuthController {
         }
     };
 }
-
-export default new AuthController();

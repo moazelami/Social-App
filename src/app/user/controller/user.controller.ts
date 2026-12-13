@@ -1,12 +1,18 @@
-import userService, {type UserService} from "../service/user.service.js";
+import  {type UserService} from "../service/user.service.js";
 import type {Request,Response,NextFunction} from "express";
 import {AppError} from "../../../lib/error/error.js";
 import {updatePrivacyDto, updateProfileDTO} from "../dto/dto.js";
 import {validateBody} from "../../../lib/validation/validation.js";
+import {inject, injectable} from "tsyringe";
+import {TOKENS} from "../../../lib/DI/tokens.js";
 
-
+@injectable()
 export class UserController{
-    private readonly userService:UserService = userService;
+
+    constructor(
+        @inject(TOKENS.UserService) private readonly userService:UserService
+    ) {
+    }
 
     async getMyProfile(req: Request, res: Response, next: NextFunction){
         try{
@@ -16,7 +22,7 @@ export class UserController{
                 throw new AppError("Unauthorized", 401);
             }
 
-            const profile = await userService.getMyProfile(userId);
+            const profile = await this.userService.getMyProfile(userId);
 
             res.status(200).json({
                 success: true,
@@ -37,7 +43,7 @@ export class UserController{
             }
 
 
-            const profile = await userService.getUserProfile(
+            const profile = await this.userService.getUserProfile(
                 userId,
                 req.user?.id
             );
@@ -61,7 +67,7 @@ export class UserController{
 
             const data = validateBody(updateProfileDTO, req.body);
 
-            const profile = await userService.updateMyProfile(userId, data);
+            const profile = await this.userService.updateMyProfile(userId, data);
 
             res.status(200).json({
                 success: true,
@@ -85,7 +91,7 @@ export class UserController{
                 throw new AppError("Invalid user ID", 400);
             }
 
-            const result = await userService.followUser(userId, targetUserId);
+            const result = await this.userService.followUser(userId, targetUserId);
 
             res.status(200).json({
                 success: true,
@@ -109,7 +115,7 @@ export class UserController{
                 throw new AppError("Invalid user ID", 400);
             }
 
-            const result = await userService.unfollowUser(userId, targetUserId);
+            const result = await this.userService.unfollowUser(userId, targetUserId);
 
             res.status(200).json({
                 success: true,
@@ -128,7 +134,7 @@ export class UserController{
                 throw new AppError("Invalid search query", 400);
             }
 
-            const users = await userService.searchUsers(q);
+            const users = await this.userService.searchUsers(q);
 
             res.status(200).json({
                 success: true,
@@ -148,7 +154,7 @@ export class UserController{
                 throw new AppError("Unauthorized", 401);
             }
 
-            const users = await userService.getSuggestedUsers(userId);
+            const users = await this.userService.getSuggestedUsers(userId);
 
             res.status(200).json({
                 success: true,
@@ -170,7 +176,7 @@ export class UserController{
 
             const data = validateBody(updatePrivacyDto, req.body);
 
-            const user = await userService.updatePrivacy(
+            const user = await this.userService.updatePrivacy(
                 userId,
                 data.isPrivate
             );
@@ -185,7 +191,7 @@ export class UserController{
         }
     }
 
-    async uploadProfilePicture(req: Request, res: Response, next: NextFunction) {
+    uploadProfilePicture = async (req: Request, res: Response, next: NextFunction)=> {
         try{
             await this.userService.uploadProfilePicture(req.file as Express.Multer.File , req.user?.id);
             res.json({
@@ -220,5 +226,3 @@ export class UserController{
 
 
 }
-
-export default new UserController();

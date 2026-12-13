@@ -3,12 +3,16 @@ import postService from "../service/post.service.js";
 import type {Request,Response,NextFunction} from "express";
 import {validateBody} from "../../../lib/validation/validation.js";
 import {createPostDto, updatePostDto} from "../dto/dto.js";
+import {inject, injectable} from "tsyringe";
+import {TOKENS} from "../../../lib/DI/tokens.js";
 
-
+@injectable()
 export class PostController{
-    private readonly postService: PostService = postService;
 
-    constructor() {
+
+    constructor(
+        @inject(TOKENS.PostService) private readonly postService: PostService
+    ) {
     }
 
     async createPost(req:Request,res:Response, next:NextFunction){
@@ -85,5 +89,3 @@ export class PostController{
         }
     }
 }
-
-export default new PostController();

@@ -5,9 +5,16 @@ import commentRepository, {type CommentRepository } from "../repository/comment.
 import type { CreateCommentDto, UpdateCommentDto } from "../dto/dto.js";
 import { AppError } from "../../../lib/error/error.js";
 import postRepository from "../../post/repository/post.repository.js";
+import {TOKENS} from "../../../lib/DI/tokens.js";
+import {inject, injectable} from "tsyringe";
 
+@injectable()
 export class CommentService {
-    private readonly commentRepository: CommentRepository = commentRepository;
+
+    constructor(
+        @inject(TOKENS.CommentRepository) private readonly commentRepository: CommentRepository,
+    ) {
+    }
 
     async createComment(userId: string, postId: string, data: CreateCommentDto) {
         const post = await postRepository.getById(postId);
@@ -84,5 +91,3 @@ export class CommentService {
         return { message: "Comment deleted successfully" };
     }
 }
-
-export default new CommentService();

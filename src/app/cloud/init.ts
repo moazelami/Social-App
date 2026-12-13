@@ -7,4 +7,5 @@ export const s3CloudProvider = new S3CloudProvider({
     secretAccessKey:env.aws.secretKey,
     accessKey:env.aws.accessKey,
     bucketName:env.aws.bucketName,
+    endpoint: env.aws.endpoint,
 });

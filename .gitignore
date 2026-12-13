@@ -40,3 +40,5 @@ temp/
 
 # Testing
 .nyc_output/
+
+/src/lib/config/*.json

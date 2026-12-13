@@ -2,8 +2,9 @@ import type {IUser} from "../interface/user.interface.js";
 import {User} from "../model/user.model.js";
 import {AbstractRepository} from "../../../lib/db/abstract.repository.js";
 import type {QueryFilter} from "mongoose";
+import {injectable} from "tsyringe";
 
-
+@injectable()
 export class UserRepository extends AbstractRepository<IUser>{
 
     constructor() {
