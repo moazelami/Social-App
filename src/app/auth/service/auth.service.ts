@@ -224,7 +224,7 @@ export class AuthService {
             try {
                 await this.otpRepository.deleteOtp(email, purpose);
             } catch (cleanupErr) {
-                logger.error('Failed to remove OTP after email failure', {
+                logger.error('Failed to remove OTP after notification failure', {
                     error: cleanupErr instanceof Error
                         ? cleanupErr.message
                         : String(cleanupErr)
@@ -335,7 +335,7 @@ export class AuthService {
             throw err;
         }
 
-        return { message: '2FA verification code sent to your email' };
+        return { message: '2FA verification code sent to your notification' };
     };
 
     async confirmTwoFactorEnable (userId:any, code:string)  {

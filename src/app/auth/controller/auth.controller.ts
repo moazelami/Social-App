@@ -64,7 +64,7 @@ export class AuthController {
 
             if (result.requiresTwoFactor) {
                 return res.json({
-                    message: 'Verification code sent to your email',
+                    message: 'Verification code sent to your notification',
                     success: true,
                     requiresTwoFactor: true,
                 });
@@ -93,7 +93,7 @@ export class AuthController {
             const {email} = data;
             await this.authService.sendOtp(email);
             res.json({
-                message: 'new OTP sent, check your email',
+                message: 'new OTP sent, check your notification',
                 success: true,
             });
         }catch(err){

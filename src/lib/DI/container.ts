@@ -16,6 +16,7 @@ import {OtpRepository} from "../../app/auth/repository/otp.repository.js";
 import {Logger} from "../../pkg/logger/logger.js";
 import {AuthService} from "../../app/auth/service/auth.service.js";
 import {AuthController} from "../../app/auth/controller/auth.controller.js";
+import {firebaseProvider} from "../notification/init.js";
 
 
 
@@ -42,4 +43,5 @@ container.registerInstance(TOKENS.CacheProvider,cacheProvider);
 container.registerInstance(TOKENS.CloudProvider,s3CloudProvider);
 container.registerInstance(TOKENS.MailjetProvider, mailjet);
 container.registerSingleton(TOKENS.Logger,Logger);
+container.registerInstance(TOKENS.FirebaseProvider, firebaseProvider);
 
